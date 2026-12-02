@@ -11,22 +11,35 @@ The image contains no secrets and runs anywhere.
 
 ## One-time server setup
 
-1. Install Docker (incl. the Compose plugin).
-2. Website stack:
+The stack in `deploy/compose.yaml` contains the website (`app`) and Directus.
+It is written for rootless Podman (user `www`, `/opt/www`) but also works with Docker.
+
+1. Files in `/opt/www`:
+   - `compose.yaml` ← `deploy/compose.yaml`
+   - `.env` ← `deploy/.env.example` (Directus URL + secret)
+   - `www.env` ← `.env.example` from the repo root (website config)
+   - `chmod 600 .env www.env`
+2. Move Directus data from the old server (stop the old Directus first):
    ```bash
-   mkdir -p /opt/www && cd /opt/www
-   # copy deploy/compose.yaml here as compose.yaml
-   # create .env based on .env.example (production values)
-   docker compose up -d
+   mkdir -p /opt/www/directus
+   rsync -a old-server:/opt/services/directus/{database,uploads,extensions} /opt/www/directus/
+   # Directus runs as uid 1000 inside the container (rootless Podman: map it once)
+   podman unshare chown -R 1000:1000 /opt/www/directus
    ```
-3. Watchtower (once per host, independent of the website):
+3. Start: `podman compose up -d` (or `docker compose up -d`).
+4. Reverse proxy: `www.akmann.dev` → `127.0.0.1:8090`, Directus domain → `127.0.0.1:8055`.
+5. Rootless Podman only – start containers after a reboot:
    ```bash
-   mkdir -p /opt/watchtower && cd /opt/watchtower
-   # copy deploy/watchtower/compose.yaml here as compose.yaml
-   docker compose up -d
+   sudo loginctl enable-linger www
+   systemctl --user enable --now podman-restart.service
    ```
-4. Point the reverse proxy for `www.akmann.dev` at `127.0.0.1:8090`.
-5. Disable the old service: `systemctl --user disable --now www`.
+6. Watchtower (`deploy/watchtower/compose.yaml`): with rootless Podman it must run
+   as the same user, mount `$XDG_RUNTIME_DIR/podman/podman.sock` instead of
+   `/var/run/docker.sock` (`systemctl --user enable --now podman.socket`) and set
+   `security_opt: [label=disable]` on SELinux hosts.
+
+Directus is pinned and not updated by Watchtower. To upgrade: back up
+`directus/database/data.db`, change the image tag, `podman compose up -d`.
 
 ## Notes
 

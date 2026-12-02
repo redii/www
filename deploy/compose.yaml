@@ -1,5 +1,8 @@
-# Website stack: www.akmann.dev (runs with Podman or Docker)
-# Lives on the server at /opt/www/compose.yaml, next to a .env based on .env.example.
+# Website stack: www.akmann.dev + Directus (runs with Podman or Docker)
+# Lives on the server at /opt/www/compose.yaml, next to:
+#   .env        – Directus settings/secrets (see deploy/.env.example)
+#   www.env     – website config (see .env.example in the repo root)
+#   directus/   – database/, uploads/, extensions/ (copied from the old server)
 
 name: www
 
@@ -7,13 +10,15 @@ services:
   app:
     image: ghcr.io/redii/www:latest
     restart: always
-    env_file: .env
+    env_file: www.env
     environment:
       ORIGIN: https://www.akmann.dev
       PORT: 3000
     # Only reachable from the host; the reverse proxy forwards www.akmann.dev to it.
     ports:
       - '127.0.0.1:8090:3000'
+    depends_on:
+      - directus
     # Defined here because Podman ignores HEALTHCHECK from OCI-format images.
     healthcheck:
       test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:3000/healthz > /dev/null || exit 1']
@@ -24,6 +29,30 @@ services:
     labels:
       # Opt-in for automatic updates by Watchtower (deploy/watchtower).
       com.centurylinklabs.watchtower.enable: 'true'
+
+  directus:
+    # Same version as on the old server; upgrade separately (runs DB migrations).
+    image: docker.io/directus/directus:11.6.1
+    restart: always
+    # The reverse proxy forwards the Directus domain (DIRECTUS_PUBLIC_URL) to it.
+    ports:
+      - '127.0.0.1:8055:8055'
+    volumes:
+      - ./directus/database:/directus/database:Z
+      - ./directus/uploads:/directus/uploads:Z
+      - ./directus/extensions:/directus/extensions:Z
+    environment:
+      PUBLIC_URL: ${DIRECTUS_PUBLIC_URL:?set DIRECTUS_PUBLIC_URL in .env}
+      SECRET: ${DIRECTUS_SECRET:?set DIRECTUS_SECRET in .env}
+      DB_CLIENT: sqlite3
+      DB_FILENAME: /directus/database/data.db
+      WEBSOCKETS_ENABLED: 'true'
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:8055/server/ping > /dev/null || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
 
 networks:
   default:
