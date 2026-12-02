@@ -1,0 +1,18 @@
+# Website stack: www.akmann.dev
+# Copy to the server (e.g. /opt/www/compose.yaml) next to a .env file based on .env.example.
+# If Directus lives in the same stack, add its services here as well.
+
+services:
+  www:
+    image: ghcr.io/redii/www:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      ORIGIN: https://www.akmann.dev
+      PORT: 3000
+    # Only reachable from the host; the reverse proxy forwards www.akmann.dev to it.
+    ports:
+      - '127.0.0.1:3000:3000'
+    labels:
+      # Opt-in for automatic updates by the standalone Watchtower (deploy/watchtower).
+      com.centurylinklabs.watchtower.enable: 'true'

@@ -1,0 +1,13 @@
+.git
+.github
+.svelte-kit
+build
+node_modules
+deploy
+Dockerfile
+.dockerignore
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store

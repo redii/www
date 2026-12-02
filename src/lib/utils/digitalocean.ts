@@ -1,4 +1,4 @@
-import { PRIVATE_DO_URL, PRIVATE_DO_TOKEN } from '$env/static/private';
+import { env } from '$env/dynamic/private';
 import type { Droplet, DODropletRaw } from '$lib/types';
 
 // ---------------------------------------------------------------------------
@@ -8,11 +8,11 @@ import type { Droplet, DODropletRaw } from '$lib/types';
 const ITADM_TAG = 'itadm';
 
 async function doFetch<T = unknown>(path: string, init: RequestInit = {}): Promise<T> {
-	const response = await fetch(`${PRIVATE_DO_URL}${path}`, {
+	const response = await fetch(`${env.PRIVATE_DO_URL}${path}`, {
 		...init,
 		headers: {
 			'Content-Type': 'application/json',
-			Authorization: `Bearer ${PRIVATE_DO_TOKEN}`,
+			Authorization: `Bearer ${env.PRIVATE_DO_TOKEN}`,
 			...init.headers
 		}
 	});

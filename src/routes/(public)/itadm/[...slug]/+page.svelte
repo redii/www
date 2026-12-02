@@ -12,7 +12,7 @@
 	import Terminal from '@lucide/svelte/icons/terminal';
 	import Lock from '@lucide/svelte/icons/lock';
 	import Unplug from '@lucide/svelte/icons/unplug';
-	import { PUBLIC_DO_VPS_PASSWORD } from '$env/static/public';
+	import { env } from '$env/dynamic/public';
 
 	import type { PageProps } from './$types';
 
@@ -90,7 +90,7 @@
 					</div>
 					<div class="flex flex-col gap-1.5">
 						<Label for="droplet-password">Password</Label>
-						<Input type="text" id="droplet-password" readonly value={PUBLIC_DO_VPS_PASSWORD} />
+						<Input type="text" id="droplet-password" readonly value={env.PUBLIC_DO_VPS_PASSWORD} />
 					</div>
 					<div class="flex flex-col gap-1.5">
 						<Label for="droplet-ssh-command">Verbinden per SSH</Label>

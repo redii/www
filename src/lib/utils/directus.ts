@@ -7,16 +7,25 @@ import {
 	readItems as d_readItems
 } from '@directus/sdk';
 
-import { PUBLIC_DIRECTUS_URL } from '$env/static/public';
-import { PRIVATE_DIRECTUS_TOKEN } from '$env/static/private';
+import { env as publicEnv } from '$env/dynamic/public';
+import { env as privateEnv } from '$env/dynamic/private';
 
-const client = createDirectus(PUBLIC_DIRECTUS_URL)
-	.with(staticToken(PRIVATE_DIRECTUS_TOKEN))
-	.with(rest({ credentials: 'include' }));
+// Created lazily so the runtime env ($env/dynamic) is available when the client is built.
+function createClient() {
+	return createDirectus(publicEnv.PUBLIC_DIRECTUS_URL ?? '')
+		.with(staticToken(privateEnv.PRIVATE_DIRECTUS_TOKEN ?? ''))
+		.with(rest({ credentials: 'include' }));
+}
+
+let _client: ReturnType<typeof createClient> | undefined;
+
+function getClient() {
+	return (_client ??= createClient());
+}
 
 async function createItem(collection: string, data: object) {
 	try {
-		return await client.request(d_createItem(collection, data));
+		return await getClient().request(d_createItem(collection, data));
 	} catch (error) {
 		console.error('Error creating item:', error);
 		throw error;
@@ -25,7 +34,7 @@ async function createItem(collection: string, data: object) {
 
 async function readItem(collection: string, id: number | string) {
 	try {
-		return await client.request(d_readItem(collection, id));
+		return await getClient().request(d_readItem(collection, id));
 	} catch (error) {
 		console.error('Error reading item:', error);
 		throw error;
@@ -34,11 +43,11 @@ async function readItem(collection: string, id: number | string) {
 
 async function readItems(collection: string, options = {}) {
 	try {
-		return await client.request(d_readItems(collection, options));
+		return await getClient().request(d_readItems(collection, options));
 	} catch (error) {
 		console.error('Error reading items:', error);
 		throw error;
 	}
 }
 
-export { client, createItem, readItem, readItems };
+export { getClient, createItem, readItem, readItems };

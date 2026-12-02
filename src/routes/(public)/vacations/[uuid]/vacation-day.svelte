@@ -14,7 +14,7 @@
 	import DayComments from './day-comments.svelte';
 	import Reactions from './day-reactions.svelte';
 
-	import { PUBLIC_DIRECTUS_URL } from '$env/static/public';
+	import { env } from '$env/dynamic/public';
 
 	interface Props {
 		day: any;
@@ -86,7 +86,7 @@
 					<div class="relative">
 						<AspectRatio ratio={1}>
 							<img
-								src={`${PUBLIC_DIRECTUS_URL}/assets/${entry.thumbnail || entry.image}?format=webp&height=320&width=320`}
+								src={`${env.PUBLIC_DIRECTUS_URL}/assets/${entry.thumbnail || entry.image}?format=webp&height=320&width=320`}
 								alt={entry.description}
 								class="h-full w-full rounded-xl bg-muted object-cover"
 								loading="lazy"
@@ -104,13 +104,13 @@
 						<div class="flex h-full flex-col items-center justify-center gap-3">
 							{#if entry.media_type === 'video'}
 								<VideoPlayer
-									src={`${PUBLIC_DIRECTUS_URL}/assets/${entry.image}`}
-									poster={`${PUBLIC_DIRECTUS_URL}/assets/${entry.thumbnail}?format=webp&quality=75&width=1600&withoutEnlargement=true`}
+									src={`${env.PUBLIC_DIRECTUS_URL}/assets/${entry.image}`}
+									poster={`${env.PUBLIC_DIRECTUS_URL}/assets/${entry.thumbnail}?format=webp&quality=75&width=1600&withoutEnlargement=true`}
 									class="min-h-0 max-h-full max-w-full"
 								/>
 							{:else}
 								<img
-									src={`${PUBLIC_DIRECTUS_URL}/assets/${entry.image}?format=webp&quality=75&width=1600&withoutEnlargement=true`}
+									src={`${env.PUBLIC_DIRECTUS_URL}/assets/${entry.image}?format=webp&quality=75&width=1600&withoutEnlargement=true`}
 									alt={entry.description}
 									class="min-h-0 max-h-full max-w-full object-contain"
 									loading="lazy"

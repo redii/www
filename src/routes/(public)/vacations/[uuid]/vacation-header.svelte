@@ -6,7 +6,7 @@
 	import Share2 from '@lucide/svelte/icons/share-2';
 	import MapPinned from '@lucide/svelte/icons/map-pinned';
 
-	import { PUBLIC_DIRECTUS_URL } from '$env/static/public';
+	import { env } from '$env/dynamic/public';
 
 	interface Props {
 		vacation: any;
@@ -31,7 +31,7 @@
 
 {#if vacation.image}
 	<img
-		src={`${PUBLIC_DIRECTUS_URL}/assets/${vacation.image}?format=webp&width=1024`}
+		src={`${env.PUBLIC_DIRECTUS_URL}/assets/${vacation.image}?format=webp&width=1024`}
 		alt={vacation.title}
 		class="h-80 w-full rounded-2xl border border-foreground/10 bg-muted object-cover object-center shadow-sm sm:h-[400px]"
 	/>
