@@ -7,7 +7,7 @@
 	import Form from '$lib/components/form.svelte';
 	import Trash from '@lucide/svelte/icons/trash';
 
-	import { PUBLIC_DO_VPS_PASSWORD } from '$env/static/public';
+	import { env } from '$env/dynamic/public';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -70,7 +70,7 @@
 						<Table.Cell class="font-medium">{server.name}</Table.Cell>
 						<Table.Cell>{server.ipv4}</Table.Cell>
 						<Table.Cell>root</Table.Cell>
-						<Table.Cell>{PUBLIC_DO_VPS_PASSWORD}</Table.Cell>
+						<Table.Cell>{env.PUBLIC_DO_VPS_PASSWORD}</Table.Cell>
 						<Table.Cell>
 							{#if server.claimCode}
 								<Badge variant="secondary" class="font-mono">
