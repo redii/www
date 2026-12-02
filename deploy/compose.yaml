@@ -14,6 +14,9 @@ services:
     environment:
       ORIGIN: https://www.akmann.dev
       PORT: 3000
+      # Server-side Directus requests stay inside the compose network.
+      # (With rootless Podman the container cannot reach the server's own public IP.)
+      PRIVATE_DIRECTUS_INTERNAL_URL: http://directus:8055
     # Only reachable from the host; the reverse proxy forwards www.akmann.dev to it.
     ports:
       - '127.0.0.1:8090:3000'

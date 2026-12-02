@@ -11,8 +11,11 @@ import { env as publicEnv } from '$env/dynamic/public';
 import { env as privateEnv } from '$env/dynamic/private';
 
 // Created lazily so the runtime env ($env/dynamic) is available when the client is built.
+// Server-side requests prefer the internal URL (e.g. http://directus:8055 inside the
+// compose network); the public URL is still used by the browser for assets.
 function createClient() {
-	return createDirectus(publicEnv.PUBLIC_DIRECTUS_URL ?? '')
+	const url = privateEnv.PRIVATE_DIRECTUS_INTERNAL_URL || publicEnv.PUBLIC_DIRECTUS_URL || '';
+	return createDirectus(url)
 		.with(staticToken(privateEnv.PRIVATE_DIRECTUS_TOKEN ?? ''))
 		.with(rest({ credentials: 'include' }));
 }
