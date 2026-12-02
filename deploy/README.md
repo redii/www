@@ -38,7 +38,8 @@ It is written for rootless Podman (user `www`, `/opt/www`) but also works with D
    `/var/run/docker.sock` (`systemctl --user enable --now podman.socket`) and set
    `security_opt: [label=disable]` on SELinux hosts.
 
-Directus is pinned and not updated by Watchtower. To upgrade: back up
+Directus is pinned and not updated by Watchtower. To upgrade: read the
+[breaking changes](https://directus.com/docs/releases/breaking-changes), back up
 `directus/database/data.db`, change the image tag, `podman compose up -d`.
 
 ## Notes

@@ -31,8 +31,8 @@ services:
       com.centurylinklabs.watchtower.enable: 'true'
 
   directus:
-    # Same version as on the old server; upgrade separately (runs DB migrations).
-    image: docker.io/directus/directus:11.6.1
+    # Pinned on purpose: upgrades run DB migrations. Back up directus/database first.
+    image: docker.io/directus/directus:12.7.0
     restart: always
     # The reverse proxy forwards the Directus domain (PUBLIC_URL) to it.
     ports:
@@ -46,6 +46,8 @@ services:
       DB_CLIENT: sqlite3
       DB_FILENAME: /directus/database/data.db
       WEBSOCKETS_ENABLED: 'true'
+      # Behind the reverse proxy: take the client IP from X-Forwarded-For (default false since v12)
+      IP_TRUST_PROXY: 'true'
     healthcheck:
       test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:8055/server/ping > /dev/null || exit 1']
       interval: 30s
