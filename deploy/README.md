@@ -25,7 +25,7 @@ The image contains no secrets and runs anywhere.
    # copy deploy/watchtower/compose.yaml here as compose.yaml
    docker compose up -d
    ```
-4. Point the reverse proxy for `www.akmann.dev` at `127.0.0.1:3000`.
+4. Point the reverse proxy for `www.akmann.dev` at `127.0.0.1:8090`.
 5. Disable the old service: `systemctl --user disable --now www`.
 
 ## Notes

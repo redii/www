@@ -1,18 +1,32 @@
-# Website stack: www.akmann.dev
-# Copy to the server (e.g. /opt/www/compose.yaml) next to a .env file based on .env.example.
-# If Directus lives in the same stack, add its services here as well.
+# Website stack: www.akmann.dev (runs with Podman or Docker)
+# Lives on the server at /opt/www/compose.yaml, next to a .env based on .env.example.
+
+name: www
 
 services:
-  www:
+  app:
     image: ghcr.io/redii/www:latest
-    restart: unless-stopped
+    restart: always
     env_file: .env
     environment:
       ORIGIN: https://www.akmann.dev
       PORT: 3000
     # Only reachable from the host; the reverse proxy forwards www.akmann.dev to it.
     ports:
-      - '127.0.0.1:3000:3000'
+      - '127.0.0.1:8090:3000'
+    # Defined here because Podman ignores HEALTHCHECK from OCI-format images.
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:3000/healthz > /dev/null || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     labels:
-      # Opt-in for automatic updates by the standalone Watchtower (deploy/watchtower).
+      # Opt-in for automatic updates by Watchtower (deploy/watchtower).
       com.centurylinklabs.watchtower.enable: 'true'
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 10.89.102.0/24
