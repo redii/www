@@ -16,9 +16,9 @@ It is written for rootless Podman (user `www`, `/opt/www`) but also works with D
 
 1. Files in `/opt/www`:
    - `compose.yaml` ← `deploy/compose.yaml`
-   - `.env` ← `deploy/.env.example` (Directus URL + secret)
+   - `directus.env` ← `deploy/directus.env.example` (Directus URL + secret)
    - `www.env` ← `.env.example` from the repo root (website config)
-   - `chmod 600 .env www.env`
+   - `chmod 600 directus.env www.env`
 2. Move Directus data from the old server (stop the old Directus first):
    ```bash
    mkdir -p /opt/www/directus
