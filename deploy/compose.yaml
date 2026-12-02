@@ -1,8 +1,8 @@
 # Website stack: www.akmann.dev + Directus (runs with Podman or Docker)
 # Lives on the server at /opt/www/compose.yaml, next to:
-#   .env        – Directus settings/secrets (see deploy/.env.example)
-#   www.env     – website config (see .env.example in the repo root)
-#   directus/   – database/, uploads/, extensions/ (copied from the old server)
+#   directus.env – Directus config (see deploy/directus.env.example)
+#   www.env      – website config (see .env.example in the repo root)
+#   directus/    – database/, uploads/, extensions/ (copied from the old server)
 
 name: www
 
@@ -14,6 +14,9 @@ services:
     environment:
       ORIGIN: https://www.akmann.dev
       PORT: 3000
+      # Server-side Directus requests stay inside the compose network.
+      # (With rootless Podman the container cannot reach the server's own public IP.)
+      PRIVATE_DIRECTUS_INTERNAL_URL: http://directus:8055
     # Only reachable from the host; the reverse proxy forwards www.akmann.dev to it.
     ports:
       - '127.0.0.1:8090:3000'
@@ -31,22 +34,23 @@ services:
       com.centurylinklabs.watchtower.enable: 'true'
 
   directus:
-    # Same version as on the old server; upgrade separately (runs DB migrations).
-    image: docker.io/directus/directus:11.6.1
+    # Pinned on purpose: upgrades run DB migrations. Back up directus/database first.
+    image: docker.io/directus/directus:12.7.0
     restart: always
-    # The reverse proxy forwards the Directus domain (DIRECTUS_PUBLIC_URL) to it.
+    # The reverse proxy forwards the Directus domain (PUBLIC_URL) to it.
     ports:
       - '127.0.0.1:8055:8055'
     volumes:
       - ./directus/database:/directus/database:Z
       - ./directus/uploads:/directus/uploads:Z
       - ./directus/extensions:/directus/extensions:Z
+    env_file: directus.env
     environment:
-      PUBLIC_URL: ${DIRECTUS_PUBLIC_URL:?set DIRECTUS_PUBLIC_URL in .env}
-      SECRET: ${DIRECTUS_SECRET:?set DIRECTUS_SECRET in .env}
       DB_CLIENT: sqlite3
       DB_FILENAME: /directus/database/data.db
       WEBSOCKETS_ENABLED: 'true'
+      # Behind the reverse proxy: take the client IP from X-Forwarded-For (default false since v12)
+      IP_TRUST_PROXY: 'true'
     healthcheck:
       test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:8055/server/ping > /dev/null || exit 1']
       interval: 30s
