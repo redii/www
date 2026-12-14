@@ -14,11 +14,12 @@
 
 	let { day }: Props = $props();
 
-	const dayDate = new Date(day.date);
+	const dayDate = day.date ? new Date(day.date) : null;
+	const dayLabel = [day.title, dayDate?.toLocaleDateString('de')].filter(Boolean).join(' - ');
 	let commentDialogIsOpen = $state(false);
 </script>
 
-{#if day.comments.length}
+{#if day.comments?.length}
 	<Drawer.Root>
 		<Drawer.Trigger>
 			<Button variant="outline">
@@ -30,7 +31,7 @@
 			<Drawer.Header>
 				<Drawer.Title>{day.title}</Drawer.Title>
 				<Drawer.Description>
-					Kommentare zum {dayDate.toLocaleDateString('de')}
+					Kommentare{dayDate ? ` zum ${dayDate.toLocaleDateString('de')}` : ''}
 				</Drawer.Description>
 			</Drawer.Header>
 			<div class="flex flex-col gap-2 px-4">
@@ -52,7 +53,7 @@
 						<Dialog.Header>
 							<Dialog.Title>Kommentieren...</Dialog.Title>
 							<Dialog.Description>
-								{day.title} - {dayDate.toLocaleDateString('de')}
+								{dayLabel}
 							</Dialog.Description>
 						</Dialog.Header>
 						<Form
@@ -82,7 +83,7 @@
 			<Dialog.Header>
 				<Dialog.Title>Kommentieren...</Dialog.Title>
 				<Dialog.Description>
-					{day.title} - {dayDate.toLocaleDateString('de')}
+					{dayLabel}
 				</Dialog.Description>
 			</Dialog.Header>
 			<Form method="POST" action="?/postComment" class="flex flex-col gap-2">

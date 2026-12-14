@@ -19,7 +19,7 @@
 			location={{ lat: 20, lng: 10 }}
 			zoom={0.6}
 			markers={data.vacations.map((v) => {
-				if (v.location)
+				if (Array.isArray(v.location?.coordinates))
 					return {
 						lat: v.location.coordinates[1],
 						lng: v.location.coordinates[0],
@@ -35,7 +35,7 @@
 			location={{ lat: 20, lng: 10 }}
 			zoom={1.7}
 			markers={data.vacations.map((v) => {
-				if (v.location)
+				if (Array.isArray(v.location?.coordinates))
 					return {
 						lat: v.location.coordinates[1],
 						lng: v.location.coordinates[0],
@@ -49,13 +49,13 @@
 
 <PageList
 	pages={data.vacations.map((v) => {
-		const startDate = new Date(v.start_date);
-		const vacationMonth = startDate.toLocaleString('de', { month: 'long' });
-		const vacationYear = startDate.getFullYear();
+		const startDate = v.start_date ? new Date(v.start_date) : null;
 		return {
-			title: v.title,
+			title: v.title ?? '',
 			href: `/vacations/${v.id}`,
-			date: `${vacationMonth} ${vacationYear}`,
+			date: startDate
+				? `${startDate.toLocaleString('de', { month: 'long' })} ${startDate.getFullYear()}`
+				: '',
 			imageId: v.image
 		};
 	})}

@@ -20,44 +20,28 @@ export const load: PageServerLoad = async ({ params }) => {
 			}
 		});
 
-		const comments = await readItems('comments', {
-			fields: ['*.*'],
-			sort: ['date_created'],
-			filter: {
-				related_items: {
-					_some: {
-						item: {
-							_in: vacationDays.map((vd) => vd.id)
-						}
-					}
-				}
-			}
-		});
+		// Directus rejects an empty "_in" list, so skip the lookups when there are no days.
+		const dayIds = vacationDays.map((vd) => vd.id);
+		const relatedFilter = {
+			related_items: { _some: { item: { _in: dayIds } } }
+		};
+		const [comments, reactions] = dayIds.length
+			? await Promise.all([
+					readItems('comments', { fields: ['*.*'], sort: ['date_created'], filter: relatedFilter }),
+					readItems('reactions', { fields: ['*.*'], sort: ['date_created'], filter: relatedFilter })
+				])
+			: [[], []];
 
-		const reactions = await readItems('reactions', {
-			fields: ['*.*'],
-			sort: ['date_created'],
-			filter: {
-				related_items: {
-					_some: {
-						item: {
-							_in: vacationDays.map((vd) => vd.id)
-						}
-					}
-				}
-			}
-		});
+		const relatesTo = (entry: any, dayId: string) =>
+			(entry.related_items ?? []).some(
+				(i: any) => i?.item != null && String(i.item) === String(dayId)
+			);
 
 		for (const day of vacationDays) {
-			day.comments = comments.filter((c) => {
-				const related_items = c.related_items.map((i: any) => i.item);
-				return related_items.includes(day.id);
-			});
-
-			day.reactions = reactions.filter((r) => {
-				const related_items = r.related_items.map((i: any) => i.item);
-				return related_items.includes(day.id);
-			});
+			// Incomplete days (e.g. without images or text) must not break the page.
+			day.images = (day.images ?? []).filter((entry: any) => entry?.image);
+			day.comments = comments.filter((c: any) => relatesTo(c, day.id));
+			day.reactions = reactions.filter((r: any) => relatesTo(r, day.id));
 		}
 
 		return {
