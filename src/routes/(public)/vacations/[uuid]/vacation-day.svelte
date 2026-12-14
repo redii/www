@@ -23,16 +23,18 @@
 
 	let { day, vacationId }: Props = $props();
 
-	const dayDate = new Date(day.date);
-	const longitude = day.location?.coordinates[0];
-	const latitude = day.location?.coordinates[1];
+	const dayDate = day.date ? new Date(day.date) : null;
+	const longitude = day.location?.coordinates?.[0];
+	const latitude = day.location?.coordinates?.[1];
 </script>
 
 <article>
 	<div class="mb-4 border-b">
-		<time datetime={day.date} class="text-muted-foreground">
-			{dayDate.toLocaleDateString('de')}
-		</time>
+		{#if dayDate}
+			<time datetime={day.date} class="text-muted-foreground">
+				{dayDate.toLocaleDateString('de')}
+			</time>
+		{/if}
 		<h2
 			class="scroll-m-20 pb-1 text-3xl font-semibold tracking-tight transition-colors first:mt-0 lg:pb-2"
 		>
@@ -79,7 +81,7 @@
 		</div>
 	{/if}
 
-	{#if day.images.length}
+	{#if day.images?.length}
 		<div class="mt-4 grid grid-cols-3 items-center justify-center gap-2">
 			{#each day.images as entry}
 				<LightboxItem gallery={`ìmages-${vacationId}`}>
@@ -106,13 +108,13 @@
 								<VideoPlayer
 									src={`${env.PUBLIC_DIRECTUS_URL}/assets/${entry.image}`}
 									poster={`${env.PUBLIC_DIRECTUS_URL}/assets/${entry.thumbnail}?format=webp&quality=75&width=1600&withoutEnlargement=true`}
-									class="min-h-0 max-h-full max-w-full"
+									class="max-h-full min-h-0 max-w-full"
 								/>
 							{:else}
 								<img
 									src={`${env.PUBLIC_DIRECTUS_URL}/assets/${entry.image}?format=webp&quality=75&width=1600&withoutEnlargement=true`}
 									alt={entry.description}
-									class="min-h-0 max-h-full max-w-full object-contain"
+									class="max-h-full min-h-0 max-w-full object-contain"
 									loading="lazy"
 								/>
 							{/if}
@@ -143,7 +145,7 @@
 	{/if}
 
 	<div class="mt-4 flex flex-row gap-2">
-		{#if longitude && latitude}
+		{#if longitude != null && latitude != null}
 			<LightboxItem gallery={`locations-${vacationId}`}>
 				<Button variant="outline">
 					<MapPinned class="size-5" />
@@ -152,8 +154,8 @@
 				{#snippet lightboxContent()}
 					<Gmaps
 						location={{
-							lat: day.location.coordinates[1],
-							lng: day.location.coordinates[0]
+							lat: latitude,
+							lng: longitude
 						}}
 						locationMarker={true}
 						zoom={12}
@@ -174,17 +176,18 @@
 				{
 					text: '❤️',
 					value: 'red-heart',
-					counter: day.reactions.filter((r: any) => r.emoji === 'red-heart').length
+					counter: (day.reactions ?? []).filter((r: any) => r.emoji === 'red-heart').length
 				},
 				{
 					text: '🤠',
 					value: 'cowboy-hat-face',
-					counter: day.reactions.filter((r: any) => r.emoji === 'cowboy-hat-face').length
+					counter: (day.reactions ?? []).filter((r: any) => r.emoji === 'cowboy-hat-face').length
 				},
 				{
 					text: '😮',
 					value: 'face-with-open-mouth',
-					counter: day.reactions.filter((r: any) => r.emoji === 'face-with-open-mouth').length
+					counter: (day.reactions ?? []).filter((r: any) => r.emoji === 'face-with-open-mouth')
+						.length
 				}
 			]}
 		/>
