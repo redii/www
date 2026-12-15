@@ -1,0 +1,11 @@
+# systemd user unit: ~/.config/systemd/user/www-update.service (user www)
+[Unit]
+Description=Update www.akmann.dev to the latest container image
+# `podman compose` runs docker-compose, which talks to the rootless Podman socket.
+Wants=podman.socket
+After=podman.socket
+
+[Service]
+Type=oneshot
+Environment=DOCKER_HOST=unix://%t/podman/podman.sock
+ExecStart=/opt/www/update.sh

@@ -3,8 +3,8 @@
 Every push to `main` builds a container image via GitHub Actions
 (`.github/workflows/deploy.yml`) and pushes it to
 `ghcr.io/redii/www` (tags `latest` and `sha-<commit>`).
-On the server, Watchtower watches the `www` container and restarts it with the
-new `latest` image (it checks every 5 minutes).
+On the server, a systemd timer (`deploy/update`) checks every 5 minutes for a new
+`latest` image and recreates the `app` container when it changed.
 
 All configuration is read **at runtime** from environment variables (`$env/dynamic/*`).
 The image contains no secrets and runs anywhere.
@@ -33,21 +33,26 @@ It is written for rootless Podman (user `www`, `/opt/www`) but also works with D
    sudo loginctl enable-linger www
    systemctl --user enable --now podman-restart.service
    ```
-6. Watchtower (`deploy/watchtower/compose.yaml`): with rootless Podman it must run
-   as the same user, mount `$XDG_RUNTIME_DIR/podman/podman.sock` instead of
-   `/var/run/docker.sock` (`systemctl --user enable --now podman.socket`) and set
-   `security_opt: [label=disable]` on SELinux hosts.
+6. Automatic updates of the website (systemd user timer, as user `www`, from a checkout of this repo):
+   ```bash
+   cp deploy/update/www-update.sh /opt/www/update.sh && chmod +x /opt/www/update.sh
+   mkdir -p ~/.config/systemd/user
+   cp deploy/update/www-update.{service,timer} ~/.config/systemd/user/
+   systemctl --user daemon-reload
+   systemctl --user enable --now www-update.timer
+   ```
+   Check: `systemctl --user list-timers www-update.timer`, log: `journalctl --user -u www-update`.
+   Deploy right away: `systemctl --user start www-update.service`.
 
-Directus is pinned and not updated by Watchtower. To upgrade: read the
+Directus is pinned and not updated by the timer. To upgrade: read the
 [breaking changes](https://directus.com/docs/releases/breaking-changes), back up
 `directus/database/data.db`, change the image tag, `podman compose up -d`.
 
 ## Notes
 
-- **Image visibility:** if the GHCR package `www` is private, either make it public
-  (GitHub → Packages → www → Package settings) or run `docker login ghcr.io` on the
-  server and mount `config.json` into Watchtower (see the comment in its compose file).
-- **Manual update / rollback:** `docker compose pull && docker compose up -d`, or set
+- **Image visibility:** the GHCR package `www` is public. If it is made private, run
+  `podman login ghcr.io` once as user `www` so the timer can still pull.
+- **Manual update / rollback:** `systemctl --user start www-update.service`, or set
   `image: ghcr.io/redii/www:sha-<commit>` in `compose.yaml`.
 - **Health:** the container exposes `/healthz`; `docker ps` shows its status.
 - **Running locally:** `docker build -t www . && docker run --rm -p 3000:3000 --env-file .env -e ORIGIN=http://localhost:3000 www`

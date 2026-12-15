@@ -29,9 +29,6 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
-    labels:
-      # Opt-in for automatic updates by Watchtower (deploy/watchtower).
-      com.centurylinklabs.watchtower.enable: 'true'
 
   directus:
     # Pinned on purpose: upgrades run DB migrations. Back up directus/database first.
