@@ -1,0 +1,7 @@
+# systemd user unit: ~/.config/systemd/user/www-update.service (user www)
+[Unit]
+Description=Update www.akmann.dev to the latest container image
+
+[Service]
+Type=oneshot
+ExecStart=/opt/www/update.sh

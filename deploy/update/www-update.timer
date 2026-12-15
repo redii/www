@@ -1,0 +1,10 @@
+# systemd user unit: ~/.config/systemd/user/www-update.timer (user www)
+[Unit]
+Description=Check for a new www.akmann.dev image every 5 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target
