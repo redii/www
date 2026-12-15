@@ -16,7 +16,7 @@ export const load: PageServerLoad = async ({ params, cookies }) => {
 	});
 	if (!pageList.length) return fail(404, 'Content not found');
 	const page = pageList[0];
-	const html = await compile(page.text);
+	const html = await compile(page.text ?? '');
 
 	const childs = await readItems('itadm_content', {
 		filter: {
@@ -26,21 +26,27 @@ export const load: PageServerLoad = async ({ params, cookies }) => {
 		fields: ['*']
 	});
 
+	// DigitalOcean is optional for rendering: if the API is unreachable or misconfigured,
+	// show the page without the server box instead of failing with a 500.
 	let droplet = null;
 	let totalDropletsCount = 0;
 	let freeDropletsCount = 0;
-	const claimCode = cookies.get('droplet_claimCode');
-	if (claimCode) {
-		droplet = await getDropletByClaimCode(claimCode);
-		if (!droplet) {
-			cookies.delete('droplet_claimCode', { path: '/' });
+	try {
+		const claimCode = cookies.get('droplet_claimCode');
+		if (claimCode) {
+			droplet = await getDropletByClaimCode(claimCode);
+			if (!droplet) {
+				cookies.delete('droplet_claimCode', { path: '/' });
+			}
 		}
-	}
 
-	if (!droplet) {
-		const counts = await getItadmDropletCounts();
-		totalDropletsCount = counts.total;
-		freeDropletsCount = counts.free;
+		if (!droplet) {
+			const counts = await getItadmDropletCounts();
+			totalDropletsCount = counts.total;
+			freeDropletsCount = counts.free;
+		}
+	} catch (error) {
+		console.error('Error loading ITADM droplets:', error);
 	}
 
 	return {

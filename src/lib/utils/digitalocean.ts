@@ -55,7 +55,7 @@ export async function getRawDropletsByTag(tag: string): Promise<DODropletRaw[]> 
 	const data = await doFetch<{ droplets: DODropletRaw[] }>(
 		`/droplets?tag_name=${encodeURIComponent(tag)}&per_page=200`
 	);
-	return data.droplets.sort((a, b) => a.name.localeCompare(b.name));
+	return (data?.droplets ?? []).sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /** Fetch all ITADM droplets already mapped to typed Droplets. */
